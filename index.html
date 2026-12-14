@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theo dõi KPI Lớp 5A1 - GVCN Lưu Văn Sáng</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0f766e;
+      --plus: #15803d;
+      --minus: #b91c1c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 16px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .subtitle { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+    label:first-child { margin-top: 0; }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    button:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .kpi-box {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .stat {
+      flex: 1 1 130px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat .num { font-size: 1.35rem; font-weight: 700; }
+    .stat .lbl { font-size: 0.8rem; color: var(--muted); }
+    .plus-text { color: var(--plus); font-weight: 700; }
+    .minus-text { color: var(--minus); font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      color: var(--primary-dark);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .b-xs { background: #dcfce7; color: #166534; }
+    .b-tot { background: #dbeafe; color: #1e40af; }
+    .b-cg { background: #fef3c7; color: #92400e; }
+    .b-ht { background: #fee2e2; color: #991b1b; }
+    .note-item {
+      border-left: 4px solid var(--primary);
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .note-item.minus { border-left-color: var(--minus); }
+    .note-item.plus { border-left-color: var(--plus); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>HỆ THỐNG ĐÁNH GIÁ &amp; TRA CỨU KPI TUẦN — LỚP 5A1</h1>
+      <p class="subtitle">GVCN: Lưu Văn Sáng • Điểm nền: 100 điểm/tuần • Thực hiện tốt: +1 điểm • Vi phạm: -1 điểm</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-2">
+      <section class="card">
+        <h2>1. Phụ huynh tra cứu nhanh cho con</h2>
+        <label for="parentSelect">Chọn tên học sinh</label>
+        <select id="parentSelect" onchange="renderParentView()"></select>
+        <div id="parentSummary" class="kpi-box"></div>
+        <label>Nhật ký cộng/trừ &amp; ghi chú của học sinh</label>
+        <div id="parentLogs"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. GVCN ghi nhận cộng (+1) / trừ (-1) điểm</h2>
+        <form id="kpiForm" onsubmit="addKpiEntry(event)">
+          <label for="studentSelect">Học sinh</label>
+          <select id="studentSelect" required></select>
+
+          <label for="entryDate">Ngày ghi nhận</label>
+          <input id="entryDate" type="date" required />
+
+          <label for="entryType">Loại điều chỉnh</label>
+          <select id="entryType">
+            <option value="plus">Cộng (+1 điểm — Thực hiện tốt)</option>
+            <option value="minus">Trừ (-1 điểm — Vi phạm / Chưa hoàn thành)</option>
+          </select>
+
+          <label for="entryNote">Ghi chú cụ thể nội dung</label>
+          <textarea id="entryNote" placeholder="Ví dụ: Hoàn thành tốt nhiệm vụ trực nhật, giúp đỡ bạn cùng bàn..." required></textarea>
+
+          <button type="submit">Lưu cập nhật điểm KPI</button>
+          <button type="button" class="btn-secondary" onclick="resetWeekScores()">Đặt lại điểm tuần mới (100 điểm)</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>3. Bảng tổng hợp KPI tuần của lớp 5A1 (44 học sinh)</h2>
+      <label for="searchBox">Tìm kiếm nhanh theo tên học sinh hoặc tên cha/mẹ</label>
+      <input id="searchBox" type="text" placeholder="Nhập tên học sinh hoặc phụ huynh..." oninput="renderMainTable()" />
+      <div class="table-wrap" style="margin-top: 12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Họ và tên học sinh</th>
+              <th>Họ tên cha (mẹ)</th>
+              <th>Điểm nền</th>
+              <th>Cộng</th>
+              <th>Trừ</th>
+              <th>Tổng KPI</th>
+              <th>Xếp loại</th>
+              <th>Ghi chú gần nhất</th>
+            </tr>
+          </thead>
+          <tbody id="mainTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STUDENTS = [
+      {"stt": 1, "name": "Lê Đình Thuận An", "parent": "Nguyễn Thị Bích"},
+      {"stt": 2, "name": "Lê Đức An", "parent": "Đặng Nguyễn Thiên Trang"},
+      {"stt": 3, "name": "Nguyễn Thị Bảo An", "parent": "Nguyễn Thị Hòa"},
+      {"stt": 4, "name": "Dương Gia Bảo", "parent": "Trần Thị Huế"},
+      {"stt": 5, "name": "Lê Nguyễn Gia Bảo", "parent": "Lê Thị Phượng"},
+      {"stt": 6, "name": "H Sa Ha Bdap", "parent": "H Đôi Bdap"},
+      {"stt": 7, "name": "H Chúc Vân Bkrông", "parent": "H Dlang Bkrông"},
+      {"stt": 8, "name": "H Sa Ri Na Bkrông", "parent": "H' Đun Bkrông"},
+      {"stt": 9, "name": "Võ Y Thật Bkrông", "parent": "H Gir Bkrông"},
+      {"stt": 10, "name": "Y Jimy Bkrông", "parent": "H' Hanh Bkrông"},
+      {"stt": 11, "name": "Nguyễn Thiên Ân Byă", "parent": "H Yum Byă"},
+      {"stt": 12, "name": "Nguyễn Thảo Chi", "parent": "Trần Thị Bình"},
+      {"stt": 13, "name": "Nguyễn Thị Phương Cúc", "parent": "Lương Thị Nga"},
+      {"stt": 14, "name": "Lê Phú Thành Đạt", "parent": "Phạm Thị Hồng Trang"},
+      {"stt": 15, "name": "Mai Tiến Đạt", "parent": "Vàng Thị Phượng"},
+      {"stt": 16, "name": "H Ra Ya Êya", "parent": "H Quan Êya"},
+      {"stt": 17, "name": "Nguyễn Xuân Hải", "parent": "Hà Thị Tuyết"},
+      {"stt": 18, "name": "Phạm Ngọc Hân", "parent": "Trương Thị Phương"},
+      {"stt": 19, "name": "Trương Gia Hân", "parent": "Nguyễn Thị Thanh Hằng"},
+      {"stt": 20, "name": "Nguyễn Thanh Hùng", "parent": "Nguyễn Thị Hiệu"},
+      {"stt": 21, "name": "Tô Khánh Hưng", "parent": "Trần Thị Bé"},
+      {"stt": 22, "name": "Bùi Lê Minh Khang", "parent": "Lê Thị Mộng Chinh"},
+      {"stt": 23, "name": "Phạm Nguyên Khang", "parent": "Ngô Thị Huế"},
+      {"stt": 24, "name": "Nguyễn Đình Anh Khoa", "parent": "TrịnhThị Bích Phượng"},
+      {"stt": 25, "name": "Lê Đình Gia Lợi", "parent": "Phạm Thị Thu"},
+      {"stt": 26, "name": "Nguyễn Thị Trà My", "parent": "Nguyễn Thị Hằng"},
+      {"stt": 27, "name": "Dương Khánh Ngọc", "parent": "Nguyễn Tâm Anh"},
+      {"stt": 28, "name": "Nguyễn Thiện Nhân", "parent": "Hồ Thị Thu Hòa"},
+      {"stt": 29, "name": "Niê Nguyễn Thị Ánh Nhật", "parent": "Nguyễn Thị Vui"},
+      {"stt": 30, "name": "Phạm Trần Bảo Nhi", "parent": "Trần Thị Oanh"},
+      {"stt": 31, "name": "Phạm Tường Ni", "parent": "Trương Thị Quỳnh Giao"},
+      {"stt": 32, "name": "H Lin Đan Niê", "parent": "H Phan Niê"},
+      {"stt": 33, "name": "H Nhớ Niê", "parent": "H Juen Niê"},
+      {"stt": 34, "name": "Y Nay Zan Niê", "parent": "H Buk Niê"},
+      {"stt": 35, "name": "Lê Thị Hoài Phương", "parent": "Phạm Thị Huyền"},
+      {"stt": 36, "name": "Hoàng Văn Thành", "parent": "La Thị Liên"},
+      {"stt": 37, "name": "Trần Hoàng Thiên", "parent": "Trần Thị Kim"},
+      {"stt": 38, "name": "Huỳnh Vũ Tú Uyên", "parent": "Vũ Thị Thủy"},
+      {"stt": 39, "name": "Vũ Hoàng Nhã Uyên", "parent": "Nguyễn Thị Hải"},
+      {"stt": 40, "name": "Vũ Phương Uyên", "parent": "Hà Thị Thủy"},
+      {"stt": 41, "name": "Lưu Vũ Tường Vy", "parent": "Trần Thị Thanh Huyền"},
+      {"stt": 42, "name": "Nguyễn Đỗ Tường Vy", "parent": "Đố Thị Hiến"},
+      {"stt": 43, "name": "H Đương Buôn Yă", "parent": "H Khang Buôn Yă"},
+      {"stt": 44, "name": "Nguyễn Ngọc Diệp Uyên", "parent": "Đỗ Thị Minh Thư"}
+    ];
+    const STORAGE_KEY = "kpi_5a1_luu_van_sang_v1";
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      return { logs: [] };
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    function initSelectors() {
+      const parentSelect = document.getElementById("parentSelect");
+      const studentSelect = document.getElementById("studentSelect");
+      parentSelect.innerHTML = "";
+      studentSelect.innerHTML = "";
+      STUDENTS.forEach((s) => {
+        const opt1 = document.createElement("option");
+        opt1.value = s.stt;
+        opt1.textContent = `${s.stt}. ${s.name} (PH: ${s.parent})`;
+        parentSelect.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = s.stt;
+        opt2.textContent = `${s.stt}. ${s.name}`;
+        studentSelect.appendChild(opt2);
+      });
+      document.getElementById("entryDate").valueAsDate = new Date();
+    }
+
+    function calcStudentStats(stt) {
+      const sLogs = state.logs.filter((item) => item.stt === stt);
+      const plusCount = sLogs.filter((item) => item.type === "plus").length;
+      const minusCount = sLogs.filter((item) => item.type === "minus").length;
+      const score = 100 + plusCount - minusCount;
+      let rank = "Tốt";
+      let badgeClass = "b-tot";
+      if (score >= 105) { rank = "Xuất sắc"; badgeClass = "b-xs"; }
+      else if (score >= 95) { rank = "Tốt"; badgeClass = "b-tot"; }
+      else if (score >= 85) { rank = "Cần cố gắng"; badgeClass = "b-cg"; }
+      else { rank = "Cần hỗ trợ đặc biệt"; badgeClass = "b-ht"; }
+      const latestNote = sLogs.length > 0 ? sLogs[0].note : "Chưa có ghi chú";
+      return { plusCount, minusCount, score, rank, badgeClass, latestNote, logs: sLogs };
+    }
+
+    function addKpiEntry(event) {
+      event.preventDefault();
+      const stt = Number(document.getElementById("studentSelect").value);
+      const date = document.getElementById("entryDate").value;
+      const type = document.getElementById("entryType").value;
+      const note = document.getElementById("entryNote").value.trim();
+      if (!note) return;
+
+      state.logs.unshift({
+        id: Date.now(),
+        stt,
+        date,
+        type,
+        note
+      });
+      saveState(state);
+      document.getElementById("entryNote").value = "";
+      document.getElementById("parentSelect").value = stt;
+      renderAll();
+    }
+
+    function resetWeekScores() {
+      if (confirm("Xác nhận đặt lại toàn bộ điểm tuần mới về 100 điểm và xóa nhật ký tuần cũ trên trình duyệt này?")) {
+        state = { logs: [] };
+        saveState(state);
+        renderAll();
+      }
+    }
+
+    function renderParentView() {
+      const stt = Number(document.getElementById("parentSelect").value);
+      const student = STUDENTS.find((s) => s.stt === stt) || STUDENTS[0];
+      const stats = calcStudentStats(student.stt);
+
+      document.getElementById("parentSummary").innerHTML = `
+        <div class="stat"><div class="num">${stats.score}</div><div class="lbl">Điểm KPI hiện tại</div></div>
+        <div class="stat"><div class="num plus-text">+${stats.plusCount}</div><div class="lbl">Lần thực hiện tốt</div></div>
+        <div class="stat"><div class="num minus-text">-${stats.minusCount}</div><div class="lbl">Lần vi phạm</div></div>
+        <div class="stat"><div class="num"><span class="badge ${stats.badgeClass}">${stats.rank}</span></div><div class="lbl">Xếp loại tuần</div></div>
+      `;
+
+      const logsEl = document.getElementById("parentLogs");
+      if (stats.logs.length === 0) {
+        logsEl.innerHTML = `<p style="color:#64748b;font-size:0.9rem;">Chưa có ghi nhận cộng/trừ nào cho học sinh ${student.name} trong tuần này (điểm nền: 100).</p>`;
+        return;
+      }
+      logsEl.innerHTML = stats.logs.map((l) => `
+        <div class="note-item ${l.type}">
+          <strong>${l.date}</strong> • <span class="${l.type === "plus" ? "plus-text" : "minus-text"}">${l.type === "plus" ? "+1 điểm" : "-1 điểm"}</span>
+          <div>${l.note}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderMainTable() {
+      const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      const tbody = document.getElementById("mainTableBody");
+      const filtered = STUDENTS.filter((s) =>
+        s.name.toLowerCase().includes(q) || s.parent.toLowerCase().includes(q)
+      );
+
+      tbody.innerHTML = filtered.map((s) => {
+        const st = calcStudentStats(s.stt);
+        return `
+          <tr>
+            <td>${s.stt}</td>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.parent}</td>
+            <td>100</td>
+            <td class="plus-text">+${st.plusCount}</td>
+            <td class="minus-text">-${st.minusCount}</td>
+            <td><strong>${st.score}</strong></td>
+            <td><span class="badge ${st.badgeClass}">${st.rank}</span></td>
+            <td>${st.latestNote}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderParentView();
+      renderMainTable();
+    }
+
+    initSelectors();
+    renderAll();
+  </script>
+</body>
+</html>
