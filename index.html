@@ -10,7 +10,6 @@
       --card: #ffffff;
       --primary: #1d4ed8;
       --primary-dark: #1e3a8a;
-      --accent: #0f766e;
       --plus: #15803d;
       --minus: #b91c1c;
       --text: #0f172a;
@@ -37,6 +36,26 @@
     }
     h1 { margin: 0 0 6px; font-size: 1.45rem; }
     .subtitle { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .sync-bar button {
+      width: auto;
+      margin-top: 0;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+    }
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -85,6 +104,7 @@
       margin-top: 12px;
     }
     button:hover { background: var(--primary-dark); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-secondary {
       background: #e2e8f0;
       color: #0f172a;
@@ -156,6 +176,11 @@
   </header>
 
   <main class="container">
+    <div class="sync-bar">
+      <span id="syncStatus">Trạng thái: Đang kiểm tra kết nối Google Sheets...</span>
+      <button type="button" onclick="fetchRemoteLogs()">Tải dữ liệu mới nhất</button>
+    </div>
+
     <div class="grid-2">
       <section class="card">
         <h2>1. Phụ huynh tra cứu nhanh cho con</h2>
@@ -184,7 +209,7 @@
           <label for="entryNote">Ghi chú cụ thể nội dung</label>
           <textarea id="entryNote" placeholder="Ví dụ: Hoàn thành tốt nhiệm vụ trực nhật, giúp đỡ bạn cùng bàn..." required></textarea>
 
-          <button type="submit">Lưu cập nhật điểm KPI</button>
+          <button id="submitBtn" type="submit">Lưu cập nhật điểm KPI</button>
           <button type="button" class="btn-secondary" onclick="resetWeekScores()">Đặt lại điểm tuần mới (100 điểm)</button>
         </form>
       </section>
@@ -216,6 +241,7 @@
   </main>
 
   <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyN4Jn3jEDRrS7pBaww013vLMgJXIzVyvbkCXt-LXnQn22ODWHSvASLwk5-z90VRktltw/exec";
     const STUDENTS = [
       {"stt": 1, "name": "Lê Đình Thuận An", "parent": "Nguyễn Thị Bích"},
       {"stt": 2, "name": "Lê Đức An", "parent": "Đặng Nguyễn Thiên Trang"},
@@ -262,9 +288,9 @@
       {"stt": 43, "name": "H Đương Buôn Yă", "parent": "H Khang Buôn Yă"},
       {"stt": 44, "name": "Nguyễn Ngọc Diệp Uyên", "parent": "Đỗ Thị Minh Thư"}
     ];
-    const STORAGE_KEY = "kpi_5a1_luu_van_sang_v1";
+    const STORAGE_KEY = "kpi_5a1_luu_van_sang_sync_v1";
 
-    function loadState() {
+    function loadLocalState() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         try { return JSON.parse(raw); } catch (e) {}
@@ -272,11 +298,15 @@
       return { logs: [] };
     }
 
-    function saveState(state) {
+    function saveLocalState(state) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    let state = loadState();
+    function setSyncStatus(text) {
+      document.getElementById("syncStatus").textContent = text;
+    }
+
+    let state = loadLocalState();
 
     function initSelectors() {
       const parentSelect = document.getElementById("parentSelect");
@@ -298,7 +328,7 @@
     }
 
     function calcStudentStats(stt) {
-      const sLogs = state.logs.filter((item) => item.stt === stt);
+      const sLogs = state.logs.filter((item) => Number(item.stt) === Number(stt));
       const plusCount = sLogs.filter((item) => item.type === "plus").length;
       const minusCount = sLogs.filter((item) => item.type === "minus").length;
       const score = 100 + plusCount - minusCount;
@@ -312,7 +342,29 @@
       return { plusCount, minusCount, score, rank, badgeClass, latestNote, logs: sLogs };
     }
 
-    function addKpiEntry(event) {
+    async function fetchRemoteLogs() {
+      if (!SCRIPT_URL) {
+        setSyncStatus("Trạng thái: Chưa dán link Web app Google Sheets (đang dùng bộ nhớ tạm của trình duyệt).");
+        renderAll();
+        return;
+      }
+      setSyncStatus("Trạng thái: Đang tải dữ liệu mới nhất từ Google Sheets...");
+      try {
+        const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data && Array.isArray(data.logs)) {
+          state = { logs: data.logs };
+          saveLocalState(state);
+          setSyncStatus(`Trạng thái: Đã đồng bộ Google Sheets (${state.logs.length} bản ghi).`);
+          renderAll();
+        }
+      } catch (err) {
+        setSyncStatus("Trạng thái: Không tải được từ Google Sheets, đang hiển thị bản lưu tạm.");
+        renderAll();
+      }
+    }
+
+    async function addKpiEntry(event) {
       event.preventDefault();
       const stt = Number(document.getElementById("studentSelect").value);
       const date = document.getElementById("entryDate").value;
@@ -320,24 +372,64 @@
       const note = document.getElementById("entryNote").value.trim();
       if (!note) return;
 
-      state.logs.unshift({
+      const entry = {
         id: Date.now(),
         stt,
         date,
         type,
         note
-      });
-      saveState(state);
+      };
+
+      state.logs.unshift(entry);
+      saveLocalState(state);
       document.getElementById("entryNote").value = "";
       document.getElementById("parentSelect").value = stt;
       renderAll();
+
+      if (!SCRIPT_URL) {
+        setSyncStatus("Trạng thái: Đã lưu trên thiết bị này (chưa gắn link Google Sheets).");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      setSyncStatus("Trạng thái: Đang gửi điểm lên Google Sheets...");
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(entry)
+        });
+        setTimeout(fetchRemoteLogs, 1200);
+      } catch (err) {
+        setSyncStatus("Trạng thái: Lỗi khi gửi lên Google Sheets.");
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    function resetWeekScores() {
-      if (confirm("Xác nhận đặt lại toàn bộ điểm tuần mới về 100 điểm và xóa nhật ký tuần cũ trên trình duyệt này?")) {
-        state = { logs: [] };
-        saveState(state);
-        renderAll();
+    async function resetWeekScores() {
+      if (!confirm("Xác nhận đặt lại toàn bộ điểm tuần mới về 100 điểm và xóa nhật ký tuần cũ?")) {
+        return;
+      }
+      state = { logs: [] };
+      saveLocalState(state);
+      renderAll();
+
+      if (SCRIPT_URL) {
+        setSyncStatus("Trạng thái: Đang đặt lại tuần mới trên Google Sheets...");
+        try {
+          await fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "reset" })
+          });
+          setTimeout(fetchRemoteLogs, 1200);
+        } catch (err) {
+          setSyncStatus("Trạng thái: Lỗi khi đặt lại trên Google Sheets.");
+        }
       }
     }
 
@@ -398,6 +490,7 @@
 
     initSelectors();
     renderAll();
+    fetchRemoteLogs();
   </script>
 </body>
 </html>
