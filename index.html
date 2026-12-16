@@ -491,14 +491,19 @@
     initSelectors();
     renderAll();
     fetchRemoteLogs();
-  </script><script>
+  </script>
+ <script>
   document.addEventListener("DOMContentLoaded", function () {
     const isTeacher = new URLSearchParams(window.location.search).get("mode") === "teacher";
     if (!isTeacher) {
-      document.querySelectorAll("section, .card").forEach(function (box) {
-        if (box.textContent.includes("2. GVCN ghi nhận")) {
+      document.querySelectorAll("section, .card, div").forEach(function (box) {
+        const text = box.textContent || "";
+        const isTeacherBox = text.includes("2. GVCN ghi nhận");
+        const isSyncBar = text.includes("Trạng thái:") && text.includes("Tải dữ liệu mới nhất");
+
+        if ((isTeacherBox || isSyncBar) && box.children.length <= 6) {
           box.style.setProperty("display", "none", "important");
-          if (box.parentElement) {
+          if (isTeacherBox && box.parentElement) {
             box.parentElement.style.gridTemplateColumns = "1fr";
           }
         }
