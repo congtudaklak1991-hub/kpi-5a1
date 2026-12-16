@@ -214,21 +214,7 @@
         </form>
       </section>
     </div>
-    <script>
-  (function () {
-    const isTeacher = new URLSearchParams(window.location.search).get("mode") === "teacher";
-    if (!isTeacher) {
-      document.querySelectorAll("section, .card").forEach(function (box) {
-        if (box.textContent.includes("2. GVCN ghi nhận")) {
-          box.style.display = "none";
-          if (box.parentElement) {
-            box.parentElement.style.gridTemplateColumns = "1fr";
-          }
-        }
-      });
-    }
-  })();
-</script>
+    
     <section class="card">
       <h2>3. Bảng tổng hợp KPI tuần của lớp 5A1 (44 học sinh)</h2>
       <label for="searchBox">Tìm kiếm nhanh theo tên học sinh hoặc tên cha/mẹ</label>
@@ -505,6 +491,20 @@
     initSelectors();
     renderAll();
     fetchRemoteLogs();
-  </script>
+  </script><script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const isTeacher = new URLSearchParams(window.location.search).get("mode") === "teacher";
+    if (!isTeacher) {
+      document.querySelectorAll("section, .card").forEach(function (box) {
+        if (box.textContent.includes("2. GVCN ghi nhận")) {
+          box.style.setProperty("display", "none", "important");
+          if (box.parentElement) {
+            box.parentElement.style.gridTemplateColumns = "1fr";
+          }
+        }
+      });
+    }
+  });
+</script>
 </body>
 </html>
