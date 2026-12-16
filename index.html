@@ -214,20 +214,21 @@
         </form>
       </section>
     </div>
-    <div id="teacher-panel"></div>
-<script>
-  if (new URLSearchParams(window.location.search).get("mode") !== "teacher") {
-    let prev = document.getElementById("teacher-panel").previousElementSibling;
-    while (prev) {
-      const target = prev;
-      prev = prev.previousElementSibling;
-      if (target.tagName !== "SCRIPT" && target.tagName !== "STYLE") {
-        target.style.display = "none";
-      }
+    <script>
+  (function () {
+    const isTeacher = new URLSearchParams(window.location.search).get("mode") === "teacher";
+    if (!isTeacher) {
+      document.querySelectorAll("section, .card").forEach(function (box) {
+        if (box.textContent.includes("2. GVCN ghi nhận")) {
+          box.style.display = "none";
+          if (box.parentElement) {
+            box.parentElement.style.gridTemplateColumns = "1fr";
+          }
+        }
+      });
     }
-  }
+  })();
 </script>
-
     <section class="card">
       <h2>3. Bảng tổng hợp KPI tuần của lớp 5A1 (44 học sinh)</h2>
       <label for="searchBox">Tìm kiếm nhanh theo tên học sinh hoặc tên cha/mẹ</label>
