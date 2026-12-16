@@ -497,13 +497,24 @@
     const isTeacher = new URLSearchParams(window.location.search).get("mode") === "teacher";
     if (!isTeacher) {
       document.querySelectorAll("section, .card, div").forEach(function (box) {
-        const text = box.textContent || "";
-        const isTeacherBox = text.includes("2. GVCN ghi nhận");
-        const isSyncBar = text.includes("Trạng thái:") && text.includes("Tải dữ liệu mới nhất");
+        const text = (box.textContent || "").trim();
+        const hasParentLookup = text.includes("1. Phụ huynh tra cứu nhanh cho con");
+        const hasMainTable = text.includes("3. Bảng tổng hợp KPI tuần của lớp 5A1");
 
-        if ((isTeacherBox || isSyncBar) && box.children.length <= 6) {
+        if (hasParentLookup || hasMainTable) {
+          return;
+        }
+
+        const isTeacherOnly =
+          text.includes("2. GVCN ghi nhận") ||
+          text.includes("Lưu cập nhật điểm KPI") ||
+          text.includes("Đặt lại điểm tuần mới");
+        const isSyncOnly =
+          text.includes("Trạng thái:") && text.includes("Tải dữ liệu mới nhất");
+
+        if ((isTeacherOnly || isSyncOnly) && !box.querySelector("#searchBox")) {
           box.style.setProperty("display", "none", "important");
-          if (isTeacherBox && box.parentElement) {
+          if (isTeacherOnly && box.parentElement && box.parentElement.querySelector("#searchBox") === null) {
             box.parentElement.style.gridTemplateColumns = "1fr";
           }
         }
